@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-KO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>garychen — 跨媒体艺术创作</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-secondary: #666666;
+            --color-text-tertiary: #999999;
+            --color-border: #e5e5e5;
+            --color-accent: #0066ff;
+            --cursor-stroke: #1a1a1a;
+            --font-primary: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            --spacing-xs: 8px;
+            --spacing-sm: 16px;
+            --spacing-md: 24px;
+            --spacing-lg: 48px;
+            --spacing-xl: 80px;
+            --spacing-xxl: 120px;
+        }
+
+        /* 暗黑模式 */
+        [data-theme="dark"] {
+            --color-bg: #0a0a0a;
+            --color-text: #f5f5f5;
+            --color-text-secondary: #a0a0a0;
+            --color-text-tertiary: #666666;
+            --color-border: #2a2a2a;
+            --color-accent: #3d8bff;
+            --cursor-stroke: #f5f5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* 导航栏 - Press Room风格：极简、固定顶部 */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) var(--spacing-lg);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--color-text);
+            text-decoration: none;
+        }
+
+        .logo:hover {
+            color: var(--color-accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-lg);
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            font-weight: 400;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-text);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--color-text);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* 主内容区 */
+        main {
+            padding-top: 80px;
+        }
+
+        /* 介绍区 - Press Room风格：大量留白、双语对照 */
+        .intro-section {
+            padding: var(--spacing-xxl) var(--spacing-lg);
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-xl);
+            align-items: start;
+        }
+
+        .intro-left {
+            position: sticky;
+            top: 120px;
+        }
+
+        .intro-name {
+            font-size: 48px;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .intro-name-ko {
+            font-size: 14px;
+            color: var(--color-text-tertiary);
+            font-weight: 400;
+            margin-bottom: var(--spacing-lg);
+            letter-spacing: 0.1em;
+        }
+
+        /* 照片预览 */
+        .photo-preview {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9997;
+            transition: opacity 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .photo-preview.active {
+            opacity: 1;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .intro-description {
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--color-text-secondary);
+            font-weight: 400;
+            max-width: 400px;
+        }
+
+        .intro-right {
+            padding-top: var(--spacing-lg);
+        }
+
+        .philosophy-box {
+            border-top: 1px solid var(--color-border);
+            padding-top: var(--spacing-lg);
+        }
+
+        .philosophy-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-text-tertiary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .philosophy-text {
+            font-size: 24px;
+            line-height: 1.6;
+            font-weight: 500;
+            color: var(--color-text);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .philosophy-sub {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.8;
+        }
+
+        /* 作品区 - Press Room风格：网格布局、悬停效果 */
+        .works-section {
+            padding: var(--spacing-xxl) var(--spacing-lg);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-text-tertiary);
+            font-weight: 400;
+        }
+
+        .section-count {
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+        }
+
+        /* 网格布局 */
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .work-item {
+            position: relative;
+            cursor: pointer;
+            group: work;
+        }
+
+        .work-image-wrapper {
+            position: relative;
+            aspect-ratio: 1/1;
+            background: #f5f5f5;
+            overflow: hidden;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .work-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .work-item:hover .work-image {
+            transform: scale(1.05);
+        }
+
+        /* 悬停遮罩 */
+        .work-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .work-item:hover .work-overlay {
+            opacity: 1;
+        }
+
+        .work-view-btn {
+            color: white;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .work-view-btn:hover {
+            background: white;
+            color: black;
+        }
+
+        /* 作品信息 */
+        .work-info {
+            padding-top: var(--spacing-xs);
+        }
+
+        .work-category {
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        .work-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--color-text);
+            margin-bottom: 4px;
+            letter-spacing: -0.01em;
+        }
+
+        .work-title-ko {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            font-weight: 400;
+        }
+
+        .work-description {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-top: var(--spacing-xs);
+            line-height: 1.6;
+        }
+
+        /* 页脚 - Press Room风格：简洁、信息清晰 */
+        footer {
+            border-top: 1px solid var(--color-border);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: var(--spacing-xl);
+        }
+
+        .footer-block h4 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-text-tertiary);
+            margin-bottom: var(--spacing-md);
+            font-weight: 400;
+        }
+
+        .footer-block p,
+        .footer-block a {
+            font-size: 14px;
+            color: var(--color-text);
+            text-decoration: none;
+            line-height: 1.8;
+            display: block;
+            transition: color 0.3s ease;
+        }
+
+        .footer-block a:hover {
+            color: var(--color-accent);
+        }
+
+        .footer-bottom {
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-lg);
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-copyright {
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+        }
+
+        .footer-location {
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .works-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: var(--spacing-sm) var(--spacing-md);
+            }
+
+            .nav-links {
+                gap: var(--spacing-md);
+            }
+
+            .intro-section {
+                grid-template-columns: 1fr;
+                padding: var(--spacing-xl) var(--spacing-md);
+            }
+
+            .intro-left {
+                position: relative;
+                top: 0;
+            }
+
+            .intro-name {
+                font-size: 36px;
+            }
+
+            .philosophy-text {
+                font-size: 20px;
+            }
+
+            .works-section {
+                padding: var(--spacing-xl) var(--spacing-md);
+            }
+
+            .works-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg);
+            }
+
+            .work-image-wrapper {
+                aspect-ratio: 1/1;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-lg);
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+                text-align: center;
+            }
+        }
+
+        /* 加载动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
+        /* 水墨扩散动画层 */
+        .ink-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0;
+            transition: opacity 0.1s;
+        }
+
+        .ink-overlay.active {
+            opacity: 1;
+        }
+
+        .ink-circle {
+            position: absolute;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            filter: blur(20px);
+        }
+
+        @keyframes inkSpread {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0.9;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(4);
+                opacity: 0;
+            }
+        }
+
+        .ink-circle.spreading {
+            animation: inkSpread 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* 自定义鼠标光标 - 书法体陈字 */
+        body {
+            cursor: none;
+        }
+
+        .custom-cursor {
+            position: fixed;
+            width: 120px;
+            height: 120px;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease-out;
+        }
+
+        .custom-cursor * {
+            transition: stroke 0.5s ease, fill 0.5s ease;
+        }
+
+        .cursor-clicking .custom-cursor {
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+
+        /* 眼睛眨动动画 - Press Room风格：克制、优雅 */
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        .eye {
+            animation: blink 4s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        .eye:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        /* 悬停时变化 */
+        a:hover ~ .custom-cursor,
+        button:hover ~ .custom-cursor,
+        .work-item:hover ~ .custom-cursor {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+            }
+            .custom-cursor {
+                display: none;
+            }
+        }
+
+        /* 主题切换按钮 - 书法体陈字风格 */
+        .theme-toggle {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 56px;
+            height: 56px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            z-index: 99;
+            padding: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* 主题切换按钮 - 书法体陈字风格 */
+        .theme-toggle {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 56px;
+            height: 56px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            z-index: 99;
+            padding: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .theme-toggle svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .theme-toggle * {
+            transition: stroke 0.5s ease, fill 0.5s ease;
+        }
+
+        /* 导航栏背景适配 */
+        header {
+            background: var(--color-bg);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .theme-toggle {
+                bottom: 24px;
+                right: 24px;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 水墨扩散层 -->
+    <div class="ink-overlay" id="inkOverlay"></div>
+
+    <!-- 自定义鼠标光标 - 书法体陈字带眼睛 -->
+    <div class="custom-cursor" id="cursor">
+        <svg viewBox="0 0 60 60" width="120" height="120">
+            <!-- 书法体陈字 -->
+            <g fill="none" stroke="var(--color-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- 陈字左耳旁 -->
+                <path d="M12 8 Q8 15 8 22 Q8 28 12 32" />
+                <path d="M18 12 Q14 18 14 26 Q14 32 18 36" />
+                <path d="M8 20 Q14 18 20 16" />
+                <!-- 陈字右侧 -->
+                <path d="M28 10 L52 10" />
+                <path d="M32 10 L28 20 Q26 24 30 26 L50 26" />
+                <path d="M40 26 L40 52" />
+                <path d="M32 36 L48 36" />
+                <path d="M30 46 L50 46" />
+                <path d="M46 30 Q50 34 50 40 Q50 48 46 52" />
+            </g>
+            <!-- 眼睛 -->
+            <g class="eyes">
+                <!-- 左眼 -->
+                <ellipse class="eye" cx="22" cy="18" rx="3" ry="4" fill="var(--color-text)" />
+                <circle cx="23" cy="17" r="1" fill="var(--color-bg)" />
+
+                <!-- 右眼 -->
+                <ellipse class="eye" cx="38" cy="18" rx="3" ry="4" fill="var(--color-text)" />
+                <circle cx="39" cy="17" r="1" fill="var(--color-bg)" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        // 照片预览功能
+        const mainTitle = document.getElementById('mainTitle');
+        const photoPreview = document.getElementById('photoPreview');
+
+        if (mainTitle && photoPreview) {
+            mainTitle.addEventListener('click', (e) => {
+                const isActive = photoPreview.classList.contains('active');
+                if (isActive) {
+                    photoPreview.classList.remove('active');
+                } else {
+                    photoPreview.style.left = (e.clientX + 20) + 'px';
+                    photoPreview.style.top = (e.clientY - 100) + 'px';
+                    photoPreview.classList.add('active');
+                }
+            });
+        }
+
+        // 自定义鼠标跟随
+        const cursor = document.getElementById('cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // 平滑跟随
+        function animateCursor() {
+            const dx = mouseX - cursorX;
+            const dy = mouseY - cursorY;
+
+            cursorX += dx * 0.15;
+            cursorY += dy * 0.15;
+
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // 点击效果
+        document.addEventListener('mousedown', () => {
+            document.body.classList.add('cursor-clicking');
+        });
+
+        document.addEventListener('mouseup', () => {
+            document.body.classList.remove('cursor-clicking');
+        });
+
+        // 悬停效果
+        const interactiveElements = document.querySelectorAll('a, button, .work-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'translate(-50%, -50%) scale(1.15)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+            });
+        });
+
+        // 主题切换按钮特殊悬停效果
+        themeToggle.addEventListener('mouseenter', () => {
+            cursor.style.transform = 'translate(-50%, -50%) scale(1.3)';
+        });
+        themeToggle.addEventListener('mouseleave', () => {
+            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+
+        // 主题切换功能 - 带水墨扩散效果
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const inkOverlay = document.getElementById('inkOverlay');
+
+        // 检查本地存储的主题设置
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            html.setAttribute('data-theme', savedTheme);
+        }
+
+        themeToggle.addEventListener('click', (e) => {
+            const rect = themeToggle.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            const inkColor = newTheme === 'dark' ? '#0a0a0a' : '#ffffff';
+
+            // 创建水墨圆点
+            const inkCircle = document.createElement('div');
+            inkCircle.className = 'ink-circle';
+            inkCircle.style.left = x + 'px';
+            inkCircle.style.top = y + 'px';
+            inkCircle.style.width = '50vmax';
+            inkCircle.style.height = '50vmax';
+            inkCircle.style.background = `radial-gradient(circle, ${inkColor} 0%, ${inkColor}ee 30%, ${inkColor}88 60%, transparent 100%)`;
+
+            inkOverlay.appendChild(inkCircle);
+            inkOverlay.classList.add('active');
+
+            // 触发动画
+            requestAnimationFrame(() => {
+                inkCircle.classList.add('spreading');
+            });
+
+            // 在动画中途切换主题
+            setTimeout(() => {
+                html.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            }, 400);
+
+            // 动画结束后清理
+            setTimeout(() => {
+                inkCircle.remove();
+                inkOverlay.classList.remove('active');
+            }, 1200);
+        });
+    </script>
+
+    <!-- 主题切换按钮 -->
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+        <svg viewBox="0 0 60 60">
+            <!-- 书法体陈字 -->
+            <g fill="none" stroke="var(--color-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- 陈字左耳旁 -->
+                <path d="M12 8 Q8 15 8 22 Q8 28 12 32" />
+                <path d="M18 12 Q14 18 14 26 Q14 32 18 36" />
+                <path d="M8 20 Q14 18 20 16" />
+                <!-- 陈字右侧 -->
+                <path d="M28 10 L52 10" />
+                <path d="M32 10 L28 20 Q26 24 30 26 L50 26" />
+                <path d="M40 26 L40 52" />
+                <path d="M32 36 L48 36" />
+                <path d="M30 46 L50 46" />
+                <path d="M46 30 Q50 34 50 40 Q50 48 46 52" />
+            </g>
+            <!-- 眼睛 -->
+            <g class="eyes">
+                <ellipse class="eye" cx="22" cy="18" rx="3" ry="4" fill="var(--color-text)" />
+                <circle cx="23" cy="17" r="1" fill="var(--color-bg)" />
+                <ellipse class="eye" cx="38" cy="18" rx="3" ry="4" fill="var(--color-text)" />
+                <circle cx="39" cy="17" r="1" fill="var(--color-bg)" />
+            </g>
+        </svg>
+    </button>
+
+    <!-- 导航 -->
+    <header>
+        <nav>
+            <a href="#" class="logo">garychen</a>
+            <ul class="nav-links">
+                <li><a href="#works">Works</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- 介绍区 -->
+        <section class="intro-section" id="about">
+            <div class="intro-left">
+                <h1 class="intro-name" id="mainTitle">garychen</h1>
+                <div class="photo-preview" id="photoPreview">
+                    <img src="我.jpg" alt="我">
+                </div>
+                <p class="intro-name-ko">게리천</p>
+                <p class="intro-description">
+                    跨媒体艺术学院学生，探索数字媒介与视觉表达
+                </p>
+            </div>
+            <div class="intro-right">
+                <div class="philosophy-box">
+                    <p class="philosophy-label">Philosophy / 철학</p>
+                    <p class="philosophy-text">
+                        将禅文化的静谧之美嫁接于K-POP产业的视觉狂潮
+                    </p>
+                    <p class="philosophy-sub">
+                        探索东方美学与流行文化的融合边界，以跨媒体视角重塑视觉叙事。
+                        在PressRoom工作室寻求视觉或策划岗位，以东方视觉为团队注入新的创意能量。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 作品区 -->
+        <section class="works-section" id="works">
+            <div class="section-header">
+                <span class="section-title">Selected Works / 선정 작품</span>
+                <span class="section-count">3 Projects</span>
+            </div>
+
+            <div class="works-grid">
+                <!-- 作品一：中国龙 -->
+                <article class="work-item animate-in delay-1" onclick="window.location.href='long/index.html'" style="cursor: pointer;">
+                    <div class="work-image-wrapper">
+                        <img src="Dragon.jpg" alt="中国龙" class="work-image">
+                        <div class="work-overlay">
+                            <span class="work-view-btn">View Project</span>
+                        </div>
+                    </div>
+                    <div class="work-info">
+                        <p class="work-category">Visual Art / 시각 예술</p>
+                        <h3 class="work-title">《中国龙》</h3>
+                        <p class="work-title-ko">Asian Dragon</p>
+                        <p class="work-description">东方神兽的当代视觉诠释</p>
+                    </div>
+                </article>
+
+                <!-- 作品二：回声的梦 -->
+                <article class="work-item animate-in delay-2">
+                    <div class="work-image-wrapper">
+                        <img src="echo2.jpg" alt="回声的梦" class="work-image">
+                        <div class="work-overlay">
+                            <span class="work-view-btn">View Project</span>
+                        </div>
+                    </div>
+                    <div class="work-info">
+                        <p class="work-category">Mixed Media / 혼합 매체</p>
+                        <h3 class="work-title">《回声的梦》</h3>
+                        <p class="work-title-ko">Echo's Dream</p>
+                        <p class="work-description">跨媒体艺术中的梦境与回响</p>
+                    </div>
+                </article>
+
+                <!-- 作品三：童梦 -->
+                <article class="work-item animate-in delay-3">
+                    <div class="work-image-wrapper">
+                        <img src="DOMU2.png" alt="童梦" class="work-image">
+                        <div class="work-overlay">
+                            <span class="work-view-btn">View Project</span>
+                        </div>
+                    </div>
+                    <div class="work-info">
+                        <p class="work-category">Visual Art / 시각 예술</p>
+                        <h3 class="work-title">《童梦》</h3>
+                        <p class="work-title-ko">Childhood Dream</p>
+                        <p class="work-description">童年梦境的视觉呈现</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-block">
+                <h4>Contact / 연락처</h4>
+                <p>寻求PressRoom工作室视觉或策划岗位机会</p>
+                <p style="margin-top: 8px;">Available for freelance projects</p>
+            </div>
+            <div class="footer-block">
+                <h4>Email / 이메일</h4>
+                <a href="mailto:1817366993@qq.com">1817366993@qq.com</a>
+            </div>
+            <div class="footer-block">
+                <h4>Social / 소셜</h4>
+                <a href="#">Instagram</a>
+                <a href="#">Behance</a>
+                <a href="#">WeChat</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copyright">© 2024 garychen. All rights reserved.</span>
+            <span class="footer-location">China → Seoul</span>
+        </div>
+    </footer>
+</body>
+</html>

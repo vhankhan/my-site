@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LONG — Album</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-secondary: #666666;
+            --color-text-tertiary: #999999;
+            --color-border: #e5e5e5;
+            --color-accent: #0066ff;
+            --font-primary: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            --spacing-xs: 8px;
+            --spacing-sm: 16px;
+            --spacing-md: 24px;
+            --spacing-lg: 48px;
+            --spacing-xl: 80px;
+            --spacing-xxl: 120px;
+        }
+
+        [data-theme="dark"] {
+            --color-bg: #0a0a0a;
+            --color-text: #f5f5f5;
+            --color-text-secondary: #a0a0a0;
+            --color-border: #2a2a2a;
+            --color-accent: #3d8bff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-size: 14px;
+            line-height: 1.6;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
+            transition: background 0.5s ease;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) var(--spacing-lg);
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--color-text);
+        }
+
+        .back-link::before {
+            content: '←';
+            font-size: 16px;
+        }
+
+        .project-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        /* Main Content */
+        main {
+            padding-top: 80px;
+            max-width: 900px;
+            margin: 0 auto;
+            padding-left: var(--spacing-lg);
+            padding-right: var(--spacing-lg);
+        }
+
+        /* Album Header */
+        .album-header {
+            padding: var(--spacing-xxl) 0;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: var(--spacing-xl);
+            align-items: start;
+        }
+
+        .album-cover {
+            aspect-ratio: 1/1;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .album-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .album-info {
+            padding-top: var(--spacing-md);
+        }
+
+        .album-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-text-tertiary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .album-name {
+            font-size: 48px;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .album-artist {
+            font-size: 18px;
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .album-description {
+            font-size: 15px;
+            color: var(--color-text-secondary);
+            line-height: 1.8;
+            max-width: 500px;
+        }
+
+        /* Track List */
+        .tracklist-section {
+            padding: var(--spacing-xl) 0;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-text-tertiary);
+        }
+
+        .track-count {
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+        }
+
+        .track-list {
+            list-style: none;
+        }
+
+        .track-item {
+            display: grid;
+            grid-template-columns: 40px 1fr auto;
+            align-items: center;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--color-border);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .track-item:hover {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        [data-theme="dark"] .track-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .track-number {
+            font-size: 13px;
+            color: var(--color-text-tertiary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .track-info {
+            padding: 0 var(--spacing-sm);
+        }
+
+        .track-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--color-text);
+            margin-bottom: 2px;
+        }
+
+        .track-name-en {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+        }
+
+        .track-duration {
+            font-size: 13px;
+            color: var(--color-text-tertiary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .track-play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--color-border);
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .track-item:hover .track-play-btn {
+            opacity: 1;
+        }
+
+        .track-play-btn:hover {
+            background: var(--color-text);
+            border-color: var(--color-text);
+        }
+
+        .track-play-btn:hover svg {
+            fill: var(--color-bg);
+        }
+
+        .track-play-btn svg {
+            width: 12px;
+            height: 12px;
+            fill: var(--color-text);
+            margin-left: 2px;
+        }
+
+        .track-item.playing .track-play-btn {
+            opacity: 1;
+            background: var(--color-text);
+            border-color: var(--color-text);
+        }
+
+        .track-item.playing .track-play-btn svg {
+            fill: white;
+        }
+
+        /* Audio Player */
+        .audio-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-bg);
+            border-top: 1px solid var(--color-border);
+            padding: var(--spacing-md) var(--spacing-lg);
+            display: none;
+            align-items: center;
+            gap: var(--spacing-md);
+            z-index: 99;
+        }
+
+        .audio-player.active {
+            display: flex;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-track-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .player-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--color-text);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .album-header {
+                grid-template-columns: 1fr;
+                padding: var(--spacing-xl) 0;
+            }
+
+            .album-cover {
+                max-width: 280px;
+                margin: 0 auto;
+            }
+
+            .album-name {
+                font-size: 32px;
+            }
+
+            .track-play-btn {
+                opacity: 1;
+            }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--color-text);
+        }
+
+        /* 自定义鼠标光标 - 书法体陈字 */
+        body {
+            cursor: none;
+        }
+
+        .custom-cursor {
+            position: fixed;
+            width: 120px;
+            height: 120px;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease-out;
+        }
+
+        .custom-cursor * {
+            transition: stroke 0.5s ease, fill 0.5s ease;
+        }
+
+        .cursor-clicking .custom-cursor {
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+
+        /* 眼睛眨动动画 */
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        .eye {
+            animation: blink 4s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        .eye:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        /* 悬停时变化 */
+        a:hover ~ .custom-cursor,
+        button:hover ~ .custom-cursor,
+        .track-item:hover ~ .custom-cursor {
+            transform: translate(-50%, -50%) scale(1.15);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+            }
+            .custom-cursor {
+                display: none;
+            }
+        }
+
+        /* 龙形进度条 */
+        .dragon-progress-container {
+            flex: 2;
+            height: 40px;
+            position: relative;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        .dragon-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .dragon-path-bg {
+            fill: none;
+            stroke: var(--color-border);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .dragon-path-progress {
+            fill: none;
+            stroke: var(--color-text);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            transition: stroke-dashoffset 0.1s linear;
+        }
+
+        .dragon-head {
+            fill: var(--color-text);
+            transition: transform 0.1s linear;
+        }
+
+        /* 时间显示 */
+        .time-display {
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+            font-variant-numeric: tabular-nums;
+            margin-left: var(--spacing-sm);
+        }
+    </style>
+</head>
+<body>
+    <!-- 自定义鼠标光标 - 书法体陈字带眼睛 -->
+    <div class="custom-cursor" id="cursor">
+        <svg viewBox="0 0 60 60" width="120" height="120">
+            <g fill="none" stroke="var(--color-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 8 Q8 15 8 22 Q8 28 12 32" />
+                <path d="M18 12 Q14 18 14 26 Q14 32 18 36" />
+                <path d="M8 20 Q14 18 20 16" />
+                <path d="M28 10 L52 10" />
+                <path d="M32 10 L28 20 Q26 24 30 26 L50 26" />
+                <path d="M40 26 L40 52" />
+                <path d="M32 36 L48 36" />
+                <path d="M30 46 L50 46" />
+                <path d="M46 30 Q50 34 50 40 Q50 48 46 52" />
+            </g>
+            <g class="eyes">
+                <ellipse class="eye" cx="22" cy="18" rx="3" ry="4" fill="var(--color-text)" />
+                <circle cx="23" cy="17" r="1" fill="var(--color-bg)" />
+                <ellipse class="eye" cx="38" cy="18" rx="3" ry="4" fill="var(--color-text)" />
+                <circle cx="39" cy="17" r="1" fill="var(--color-bg)" />
+            </g>
+        </svg>
+    </div>
+
+    <header>
+        <nav>
+            <a href="../index.html#works" class="back-link">Back to Works</a>
+            <span class="project-title">LONG</span>
+            <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="5"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <div class="album-header">
+            <div class="album-cover">
+                <img src="../LONG/微信图片_20260301190413.jpg" alt="LONG Album Cover">
+            </div>
+            <div class="album-info">
+                <p class="album-label">Music Project / 음악 프로젝트</p>
+                <h1 class="album-name">LONG</h1>
+                <p class="album-artist">garychen</p>
+                <p class="album-description">
+                    一张探索东方文化与电子音乐融合的概念专辑。从中国年的喜庆到武林秘籍的神秘，
+                    从电子养生的未来感到神游的意境，每一首曲目都是一段独特的声音旅程。
+                </p>
+            </div>
+        </div>
+
+        <section class="tracklist-section">
+            <div class="section-header">
+                <span class="section-title">Tracklist / 트랙리스트</span>
+                <span class="track-count">17 Tracks</span>
+            </div>
+
+            <ul class="track-list" id="trackList">
+                <!-- Tracks will be generated by JavaScript -->
+            </ul>
+        </section>
+    </main>
+
+    <!-- Audio Player -->
+    <div class="audio-player" id="audioPlayer">
+        <div class="player-info">
+            <div class="player-track-name" id="playerTrackName">—</div>
+        </div>
+        <div class="dragon-progress-container" id="progressContainer">
+            <svg class="dragon-svg" viewBox="0 0 400 40" preserveAspectRatio="none">
+                <!-- 龙形路径背景 -->
+                <path class="dragon-path-bg" id="dragonPathBg"
+                      d="M10,20 Q30,10 50,20 T90,20 T130,20 T170,20 T210,20 T250,20 T290,20 T330,20 T370,20 L390,20" />
+                <!-- 龙形进度填充 -->
+                <path class="dragon-path-progress" id="dragonPathProgress"
+                      d="M10,20 Q30,10 50,20 T90,20 T130,20 T170,20 T210,20 T250,20 T290,20 T330,20 T370,20 L390,20" />
+
+                <!-- 简笔画龙头 -->
+                <g id="dragonHead" class="dragon-head" transform="translate(10, 20)">
+                    <ellipse cx="0" cy="0" rx="6" ry="4" />
+                    <path d="M-4,-2 L-8,-6 M-4,2 L-8,6" stroke="var(--color-text)" stroke-width="1.5" fill="none"/>
+                    <circle cx="-2" cy="-1" r="1.5" fill="var(--color-bg)" />
+                </g>
+            </svg>
+        </div>
+        <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+        <audio id="audioElement"></audio>
+    </div>
+
+    <script>
+        // Track data
+        const tracks = [
+            { number: 1, name: "long the floating culture", nameCn: "浮生文化", file: "1 long the floating culture（intro）.wav" },
+            { number: 2, name: "中国年", nameCn: "Chinese New Year", file: "2 中国年.wav" },
+            { number: 3, name: "纯净的生活", nameCn: "Pure Life", file: "3 纯净的生活.wav" },
+            { number: 4, name: "无遥颂", nameCn: "Boundless Praise", file: "4 无遥颂.wav" },
+            { number: 5, name: "新的佳苑", nameCn: "New Garden", file: "5 新的佳苑.wav" },
+            { number: 6, name: "被关爱的一代", nameCn: "The Cared Generation", file: "6 被关爱的一代.wav" },
+            { number: 7, name: "expo：2010", nameCn: "Expo 2010", file: "7 expo：2010（interlude）.wav" },
+            { number: 8, name: "中国龙", nameCn: "Asian Dragon", file: "8 中国龙.wav" },
+            { number: 9, name: "武林秘籍", nameCn: "Martial Arts Secrets", file: "9 武林秘籍.wav" },
+            { number: 10, name: "东邪西毒", nameCn: "Ashes of Time", file: "10 东邪西毒.wav" },
+            { number: 11, name: "偷懶沒練功", nameCn: "Lazy Training", file: "11 偷懶沒練功.wav" },
+            { number: 12, name: "DaMaDaYe", nameCn: "Casual Living", file: "12 DaMaDaYe：casual living in CH（interlude2）.wav" },
+            { number: 13, name: "电子养生产品", nameCn: "Electronic Wellness", file: "13 电子养生产品.wav" },
+            { number: 14, name: "神游", nameCn: "Mind Wandering", file: "14 神游.wav" },
+            { number: 15, name: "竹子惊鸟器", nameCn: "Bamboo Bird Scarer", file: "15 竹子惊鸟器.wav" },
+            { number: 16, name: "家", nameCn: "Home", file: "16 家.wav" },
+            { number: 17, name: "farewell etiquette", nameCn: "送别礼仪", file: "17 farewell etiquette：CaiQin remix（outro）.wav" }
+        ];
+
+        // Generate track list
+        const trackList = document.getElementById('trackList');
+        const audioElement = document.getElementById('audioElement');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playerTrackName = document.getElementById('playerTrackName');
+
+        tracks.forEach(track => {
+            const li = document.createElement('li');
+            li.className = 'track-item';
+            li.innerHTML = `
+                <span class="track-number">${String(track.number).padStart(2, '0')}</span>
+                <div class="track-info">
+                    <div class="track-name">${track.nameCn}</div>
+                    <div class="track-name-en">${track.name}</div>
+                </div>
+                <button class="track-play-btn" aria-label="Play">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+            `;
+
+            li.addEventListener('click', () => {
+                // Remove playing class from all tracks
+                document.querySelectorAll('.track-item').forEach(item => item.classList.remove('playing'));
+
+                // Add playing class to current track
+                li.classList.add('playing');
+
+                // Update audio source
+                audioElement.src = `../LONG/${track.file}`;
+                audioPlayer.classList.add('active');
+                playerTrackName.textContent = `${track.number}. ${track.nameCn} — ${track.name}`;
+                audioElement.play();
+            });
+
+            trackList.appendChild(li);
+        });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            html.setAttribute('data-theme', savedTheme);
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // 自定义鼠标跟随
+        const cursor = document.getElementById('cursor');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            const dx = mouseX - cursorX;
+            const dy = mouseY - cursorY;
+            cursorX += dx * 0.15;
+            cursorY += dy * 0.15;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // 点击效果
+        document.addEventListener('mousedown', () => {
+            document.body.classList.add('cursor-clicking');
+        });
+        document.addEventListener('mouseup', () => {
+            document.body.classList.remove('cursor-clicking');
+        });
+
+        // 龙形进度条控制
+        const progressContainer = document.getElementById('progressContainer');
+        const dragonPathProgress = document.getElementById('dragonPathProgress');
+        const dragonHead = document.getElementById('dragonHead');
+        const timeDisplay = document.getElementById('timeDisplay');
+
+        // 获取路径总长度
+        let pathLength = 0;
+        try {
+            pathLength = dragonPathProgress.getTotalLength();
+            dragonPathProgress.style.strokeDasharray = pathLength;
+            dragonPathProgress.style.strokeDashoffset = pathLength;
+            console.log('Dragon path length:', pathLength);
+        } catch (e) {
+            console.error('Failed to get path length:', e);
+        }
+
+        // 更新进度
+        audioElement.addEventListener('timeupdate', () => {
+            if (audioElement.duration) {
+                const progress = audioElement.currentTime / audioElement.duration;
+                const offset = pathLength * (1 - progress);
+                dragonPathProgress.style.strokeDashoffset = offset;
+
+                // 移动龙头
+                const point = dragonPathProgress.getPointAtLength(pathLength * progress);
+                dragonHead.setAttribute('transform', `translate(${point.x}, ${point.y})`);
+
+                // 更新时间显示
+                const current = formatTime(audioElement.currentTime);
+                const duration = formatTime(audioElement.duration);
+                timeDisplay.textContent = `${current} / ${duration}`;
+            }
+        });
+
+        // 点击进度条跳转
+        progressContainer.addEventListener('click', (e) => {
+            if (audioElement.duration) {
+                const rect = progressContainer.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const progress = clickX / rect.width;
+                audioElement.currentTime = audioElement.duration * progress;
+            }
+        });
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 重置进度条
+        audioElement.addEventListener('ended', () => {
+            dragonPathProgress.style.strokeDashoffset = pathLength;
+            dragonHead.setAttribute('transform', 'translate(10, 20)');
+            document.querySelectorAll('.track-item').forEach(item => item.classList.remove('playing'));
+        });
+    </script>
+</body>
+</html>
